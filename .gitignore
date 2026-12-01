@@ -1,0 +1,30 @@
+# Local environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+
+# Captures, private logs and VM disks
+*.pcap
+*.pcapng
+*.cap
+*.log
+*.vdi
+*.vmdk
+*.vbox*
+*.ova
+*.ovf
+*.iso
+/data/
+/captures/
+*.db
+*.sqlite*
+*.pem
+*.key
+
+# Frontend build
+node_modules/
+dist/
