@@ -18,9 +18,11 @@ The [verified evaluation workflow](https://github.com/Werzaide/Cybersecurity-Net
 
 ## Snort compatibility investigation
 
-The operator confirmed 14 test-rule matches on the saved baseline, JSON output during offline analysis, packet capture on eth0, and successful Snort alerts on a newly recorded short PCAP. Direct Snort live capture did not emit alerts; the local CLI also rejected the stdin PCAP filename. The replacement batch pipeline still requires local end-to-end validation.
+The operator confirmed 14 test-rule matches on the saved baseline, JSON output during offline analysis, packet capture on eth0, and successful Snort alerts on a newly recorded short PCAP. Direct Snort live capture did not emit alerts; the local CLI also rejected the stdin PCAP filename. The operator subsequently reported that the replacement batch pipeline worked. Detailed notification and rule coverage evidence is still pending.
 
 ## Remaining lab checks
+
+- [ ] Verify SOC heartbeat display, recorded-window chart, review persistence and export on Kali.
 
 - [ ] Validate Snort 3 configuration, loaded detection rules, JSON bridge and desktop notification delivery on Kali.
 

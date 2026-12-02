@@ -107,8 +107,12 @@ def run(stream, store, args):
     count = 0
     deadline = time.monotonic() + WINDOW
     future = None
+    heartbeat_due = 0.0
     with ThreadPoolExecutor(max_workers=1) as pool:
         while True:
+            if time.monotonic() >= heartbeat_due:
+                store.heartbeat("snort")
+                heartbeat_due = time.monotonic() + 3
             if future is not None and future.done():
                 future.result()
                 future = None
@@ -152,6 +156,8 @@ def main():
         return
     except (OSError, EOFError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Snort batch sensor failed: {error}\n")
+    finally:
+        store.heartbeat("snort", "stopped")
 
 
 if __name__ == "__main__":

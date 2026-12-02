@@ -8,7 +8,7 @@ export interface Capture {
   captured_bytes: number; alert_count: number;
 }
 export interface Alert {
-  engine?: string; test?: boolean; received_at?: string; capture_id?: string; ordinal?: number; rule: string; severity: string;
+  status?: ReviewStatus; engine?: string; test?: boolean; received_at?: string; capture_id?: string; ordinal?: number; rule: string; severity: string;
   timestamp: string; source: string | null; destination: string | null;
   observed: string | number; threshold: number | null; window_seconds: number | null;
 }
@@ -29,4 +29,14 @@ export async function get<T>(path: string, params: Record<string, string | numbe
     throw new Error(typeof body.detail === 'string' ? body.detail : 'Request failed (' + response.status + ')');
   }
   return response.json() as Promise<T>;
+}
+
+export type ReviewStatus = 'new' | 'investigating' | 'resolved' | 'false_positive';
+export interface Sensor {engine: string; status: string; updated_at: string | null}
+export interface TrafficPoint {window_start: string; packets: number; packets_per_second: number; captured_bytes: number; dropped: number}
+export async function reviewAlert(id: string, ordinal: number, status: ReviewStatus) {
+  const response = await fetch('/api/alerts/'+encodeURIComponent(id)+'/'+ordinal+'/review', {
+    method:'PATCH', headers:{'Content-Type':'application/json','X-Aegis-Local':'1'}, body:JSON.stringify({status})
+  });
+  if(!response.ok) throw new Error('Review update failed ('+response.status+')');
 }

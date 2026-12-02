@@ -28,6 +28,15 @@ SCHEMA = (
         timestamp TEXT NOT NULL, source TEXT, destination TEXT, detail TEXT NOT NULL,
         PRIMARY KEY (capture_id, ordinal)
     )""",
+    """CREATE TABLE IF NOT EXISTS sensor_heartbeat (
+        engine TEXT PRIMARY KEY, updated_at TEXT NOT NULL, state TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS alert_review (
+        capture_id TEXT NOT NULL, ordinal INTEGER NOT NULL,
+        status TEXT NOT NULL, updated_at TEXT NOT NULL,
+        PRIMARY KEY (capture_id, ordinal),
+        FOREIGN KEY (capture_id, ordinal) REFERENCES alerts(capture_id, ordinal) ON DELETE CASCADE
+    )""",
     "CREATE INDEX IF NOT EXISTS alerts_severity ON alerts(severity)",
     "CREATE INDEX IF NOT EXISTS alerts_time ON alerts(timestamp)",
     "CREATE INDEX IF NOT EXISTS protocol_lookup ON capture_protocols(protocol)",
@@ -117,35 +126,99 @@ class Store:
             result["report"] = json.loads(result["report"])
             return result
 
-    def alerts(self, severity=None, rule=None, ip=None, capture_id=None, limit=50, offset=0):
+    def alerts(self, severity=None, rule=None, ip=None, capture_id=None, limit=50, offset=0, status=None):
         conditions, params = [], []
         for field, value in (("severity", severity), ("rule", rule), ("capture_id", capture_id)):
             if value:
-                conditions.append(field + "=?")
+                conditions.append("a." + field + "=?")
                 params.append(value)
         if ip:
             conditions.append("(source=? OR destination=?)")
             params.extend((ip, ip))
+        if status:
+            conditions.append("COALESCE(r.status,'new')=?")
+            params.append(status)
         where = " WHERE " + " AND ".join(conditions) if conditions else ""
         with self.connect() as db:
-            rows = self.execute(db, "SELECT capture_id,ordinal,detail FROM alerts" + where +
-                                " ORDER BY timestamp DESC,capture_id,ordinal LIMIT ? OFFSET ?", (*params, limit, offset))
-            return [dict(json.loads(row["detail"]), capture_id=row["capture_id"], ordinal=row["ordinal"])
-                    for row in rows]
+            rows = self.execute(db, """
+                SELECT a.capture_id,a.ordinal,a.detail,COALESCE(r.status,'new') AS status
+                FROM alerts a LEFT JOIN alert_review r
+                ON a.capture_id=r.capture_id AND a.ordinal=r.ordinal
+            """ + where + " ORDER BY a.timestamp DESC,a.capture_id,a.ordinal LIMIT ? OFFSET ?", (*params, limit, offset))
+            return [dict(json.loads(row["detail"]), capture_id=row["capture_id"],
+                         ordinal=row["ordinal"], status=row["status"]) for row in rows]
 
     def recent_detections(self, limit=100):
         """Only live and Snort events, ordered by database receipt time."""
         with self.connect() as db:
             rows = self.execute(db, """
-                SELECT a.capture_id,a.ordinal,a.detail,c.imported_at,c.filename
+                SELECT a.capture_id,a.ordinal,a.detail,c.imported_at,c.filename,COALESCE(r.status,'new') AS status
                 FROM alerts a JOIN captures c ON a.capture_id=c.id
+                LEFT JOIN alert_review r ON a.capture_id=r.capture_id AND a.ordinal=r.ordinal
                 WHERE c.filename LIKE 'live-%' OR c.filename LIKE 'snort-%'
                 ORDER BY c.imported_at DESC,a.capture_id,a.ordinal DESC LIMIT ?
             """, (limit,))
             return [dict(json.loads(row["detail"]), capture_id=row["capture_id"],
-                         ordinal=row["ordinal"], received_at=row["imported_at"],
+                         ordinal=row["ordinal"], received_at=row["imported_at"], status=row["status"],
                          engine="snort" if row["filename"].startswith("snort-") else "scapy")
                     for row in rows]
+
+    def heartbeat(self, engine, state="running"):
+        if engine not in ("scapy", "snort") or state not in ("running", "stopped"):
+            raise ValueError("Invalid sensor state")
+        with self.connect() as db:
+            self.execute(db, """
+                INSERT INTO sensor_heartbeat VALUES (?, ?, ?)
+                ON CONFLICT (engine) DO UPDATE SET updated_at=excluded.updated_at,state=excluded.state
+            """, (engine, datetime.now(timezone.utc).isoformat(), state))
+
+    def sensor_status(self):
+        now = datetime.now(timezone.utc)
+        with self.connect() as db:
+            rows = {r["engine"]: dict(r) for r in self.execute(db, "SELECT * FROM sensor_heartbeat")}
+        result = []
+        for engine in ("scapy", "snort"):
+            row = rows.get(engine)
+            if row is None:
+                result.append({"engine": engine, "status": "unknown", "updated_at": None})
+                continue
+            age = (now - datetime.fromisoformat(row["updated_at"])).total_seconds()
+            status = "stopped" if row["state"] == "stopped" else "active" if 0 <= age <= 15 else "stale"
+            result.append({"engine": engine, "status": status, "updated_at": row["updated_at"]})
+        return result
+
+    def review(self, capture_id, ordinal, status):
+        if status not in ("new", "investigating", "resolved", "false_positive"):
+            raise ValueError("Invalid review status")
+        with self.connect() as db:
+            row = self.execute(db, "SELECT 1 FROM alerts WHERE capture_id=? AND ordinal=?",
+                               (capture_id, ordinal)).fetchone()
+            if row is None:
+                return False
+            self.execute(db, """
+                INSERT INTO alert_review VALUES (?, ?, ?, ?)
+                ON CONFLICT (capture_id, ordinal) DO UPDATE
+                SET status=excluded.status,updated_at=excluded.updated_at
+            """, (capture_id, ordinal, status, datetime.now(timezone.utc).isoformat()))
+            return True
+
+    def traffic(self, limit=60):
+        # Only actual Scapy live windows; no synthetic points or invented idle zeros.
+        with self.connect() as db:
+            rows = self.execute(db, """
+                SELECT report FROM captures WHERE filename LIKE 'live-%'
+                ORDER BY imported_at DESC,id LIMIT ?
+            """, (limit,))
+            result = []
+            for row in rows:
+                report = json.loads(row["report"])
+                if report.get("source") == "live" and report.get("window_start"):
+                    result.append({"window_start": report["window_start"],
+                                   "packets": report["packets"],
+                                   "packets_per_second": report["packets"] / 10,
+                                   "captured_bytes": report["captured_bytes"],
+                                   "dropped": report.get("sensor_dropped_packets", 0)})
+            return sorted(result, key=lambda x: x["window_start"])
 
     def summary(self):
         with self.connect() as db:

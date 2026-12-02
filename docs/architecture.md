@@ -20,7 +20,7 @@ flowchart TD
     N["Snort 3 / five-second PCAP batches"] --> J["JSON bridge"]
     J --> S
     S --> DB[("SQLite or PostgreSQL")]
-    DB --> API["Read-only FastAPI"]
+    DB --> API["Local FastAPI"]
     API --> UI["Vue dashboard"]
 ```
 

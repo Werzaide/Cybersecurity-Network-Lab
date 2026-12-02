@@ -36,8 +36,10 @@ Run the import and server commands above in that environment. DATABASE_URL selec
 | GET /api/captures/{id} | Full capture report |
 | GET /api/alerts | Alerts filtered by severity, rule, IP or capture_id |
 
-List endpoints accept limit (1–200) and offset. Protocol filters use exact report labels. Capture IP filters use the recorded IP-layer source/destination fields, not ARP sender fields. The API is read-only and has no authentication; bind only to loopback on a trusted machine. Do not expose it on a shared or public network. A separate [live sensor](live.md) writes summaries to the same database. No remote upload or automatic blocking is included.
+List endpoints accept limit (1–200) and offset. Protocol filters use exact report labels. Capture IP filters use the recorded IP-layer source/destination fields, not ARP sender fields. The API supports local alert review and has no authentication; bind only to loopback on a trusted machine. Do not expose it on a shared or public network. A separate [live sensor](live.md) writes summaries to the same database. No remote upload or automatic blocking is included.
 
 ## Lab validation
 
 The operator confirmed the SQLite API summary after importing both real baseline captures: 2 captures, 52 packets, 4519 captured bytes, and 0 alerts. Protocol totals: ARP 12, ICMP 28, TCP 10, UDP 2. This confirms import and summary behavior for the normal baseline, not threat-detection accuracy.
+
+See [SOC workflow](soc.md) for /api/sensors, /api/traffic, /api/export and the local alert-review PATCH endpoint.

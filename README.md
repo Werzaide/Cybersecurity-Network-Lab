@@ -30,6 +30,7 @@ The live sensor monitors the lab interface without transmitting packets. The API
 - Persistent capture summaries and alerts with SQLite or PostgreSQL.
 - SHA-256 deduplication for imported capture files.
 - Vue and TypeScript dashboard with filters, capture details and automatic refresh.
+- Sensor heartbeats, live-window traffic chart, notification review and JSON export.
 - Local Swagger documentation and automated backend, database and frontend build checks.
 
 ## Quick start
@@ -74,7 +75,7 @@ For combined monitoring, install Snort 3 and follow the [Snort and notifications
 | Default-rule synthetic evaluation | 11 cases passed; 5 expected alerts |
 | CI | Frontend build, SQLite/PostgreSQL integration and Python tests passed |
 
-The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Live sensor operation, dashboard rendering on Kali, network isolation/persistence and the practical service-exposure exercise still require operator confirmation. Snort integration and desktop notification delivery also require local validation. See the [validation record](docs/validation.md).
+The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Live sensor operation, dashboard rendering on Kali, network isolation/persistence and the practical service-exposure exercise still require operator confirmation. The operator reported the Snort batch integration working; maintained rule coverage and notification delivery evidence still need documentation. See the [validation record](docs/validation.md).
 
 ## Documentation
 
@@ -90,8 +91,9 @@ The real-capture results are based on operator terminal/browser evidence. The sy
 | [Live sensor](docs/live.md) | Passive capture workflow |
 | [Snort and notifications](docs/snort.md) | Signature IDS, launcher and desktop alerts |
 | [Evaluation and mitigation](docs/evaluation.md) | Synthetic tests and defensive response |
+| [SOC workflow](docs/soc.md) | Heartbeats, traffic and incident review |
 | [Validation record](docs/validation.md) | Confirmed results and remaining checks |
 
 ## Scope and limitations
 
-Educational lab prototype, not a production IDS or SIEM. Use only owned or explicitly authorized systems and verify isolation before testing. Alerts are heuristic indicators, not proof of attacks. The API is read-only and unauthenticated; keep it on loopback. No automatic blocking, production-grade retention, or validated real-world detection accuracy. Raw captures, credentials and private databases are not published.
+Educational lab prototype, not a production IDS or SIEM. Use only owned or explicitly authorized systems and verify isolation before testing. Alerts are heuristic indicators, not proof of attacks. The API is local and unauthenticated; keep it on loopback. No automatic blocking, production-grade retention, or validated real-world detection accuracy. Raw captures, credentials and private databases are not published.

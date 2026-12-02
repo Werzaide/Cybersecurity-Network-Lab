@@ -115,8 +115,12 @@ def main():
     worker = threading.Thread(target=read_stream, args=(sys.stdin.buffer, output), daemon=True)
     worker.start()
     print("Live sensor ready; waiting for packets.", file=sys.stderr, flush=True)
+    heartbeat_due = 0.0
     try:
         while True:
+            if time.monotonic() >= heartbeat_due:
+                store.heartbeat("scapy")
+                heartbeat_due = time.monotonic() + 3
             try:
                 packet = output.get(timeout=0.5)
             except queue.Empty:
@@ -133,6 +137,7 @@ def main():
         parser.exit(1, f"Sensor failed: {error}\n")
     finally:
         sensor.flush()
+        store.heartbeat('scapy', 'stopped')
         if sensor.late:
             print(f"Unassigned late/invalid packets: {sensor.late}", file=sys.stderr)
 

@@ -1,11 +1,12 @@
-"""Read-only local REST API for imported capture metadata."""
+"""Local REST API for capture metadata and alert review."""
 
 from contextlib import asynccontextmanager
 from ipaddress import ip_address
 from typing import Literal
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from pydantic import BaseModel
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -23,6 +24,10 @@ def normalized_ip(value):
         raise HTTPException(422, "Invalid IP address") from None
 
 
+class Review(BaseModel):
+    status: Literal["new", "investigating", "resolved", "false_positive"]
+
+
 def create_app(store=None):
     store = store or Store()
 
@@ -31,7 +36,7 @@ def create_app(store=None):
         store.initialize()
         yield
 
-    app = FastAPI(title="Cybersecurity Network Lab", version="0.3.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="Cybersecurity Network Lab", version="0.4.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
 
     @app.middleware("http")
@@ -69,12 +74,39 @@ def create_app(store=None):
                rule: str | None = Query(None, max_length=80),
                ip: str | None = Query(None, max_length=64),
                capture_id: str | None = Query(None, max_length=64),
+               status: Literal["new", "investigating", "resolved", "false_positive"] | None = None,
                limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)):
-        return store.alerts(severity, rule, normalized_ip(ip), capture_id, limit, offset)
+        return store.alerts(severity, rule, normalized_ip(ip), capture_id, limit, offset, status)
 
     @app.get("/api/detections/recent")
     def recent_detections():
         return store.recent_detections()
+
+    @app.get("/api/sensors")
+    def sensors():
+        return store.sensor_status()
+
+    @app.get("/api/traffic")
+    def traffic(limit: int = Query(60, ge=1, le=200)):
+        return store.traffic(limit)
+
+    @app.patch("/api/alerts/{capture_id}/{ordinal}/review")
+    def review(capture_id: str, ordinal: int, body: Review, request: Request):
+        # Local-only mutation: reject cross-origin browser requests and simple forms.
+        origin = request.headers.get("origin")
+        expected = f"{request.url.scheme}://{request.headers.get('host')}"
+        if request.headers.get("x-aegis-local") != "1" or (origin and origin != expected):
+            raise HTTPException(403, "Local dashboard request required")
+        if not store.review(capture_id, ordinal, body.status):
+            raise HTTPException(404, "Alert not found")
+        return {"status": body.status}
+
+    @app.get("/api/export")
+    def export():
+        from fastapi.responses import JSONResponse
+        return JSONResponse({"summary": store.summary(), "alerts": store.alerts(limit=200),
+                             "alert_limit": 200},
+                            headers={"Content-Disposition": 'attachment; filename="aegis-report.json"'})
 
     dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
     if (dist / "assets").is_dir():

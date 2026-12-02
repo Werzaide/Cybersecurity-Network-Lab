@@ -17,4 +17,6 @@ Open http://127.0.0.1:8000 in the VM's browser. The dashboard reads real stored 
 
 Swagger UI assets are copied into the frontend build, so /docs also works offline. Without a frontend build, the root and documentation pages show local build instructions and the JSON API remains available.
 
-Use only loopback; the read-only local API has no authentication. No remote fonts, analytics or CDN scripts are used.
+Use only loopback; the local API has no authentication. No remote fonts, analytics or CDN scripts are used.
+
+See [SOC workflow](soc.md) for sensor heartbeats, traffic and review states.
