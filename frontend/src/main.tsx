@@ -53,8 +53,8 @@ function App() {
   useEffect(() => {
     let active = true;
     setLoading(true); setError('');
-    const captureParams = tab === 'captures' ? { protocol, ip: ip.trim(), limit: PAGE, offset: page * PAGE } : { limit: 5 };
-    const alertParams = tab === 'alerts' ? { severity, rule, ip: ip.trim(), limit: PAGE, offset: page * PAGE } : { limit: 5 };
+    const captureParams: Record<string, string | number> = tab === 'captures' ? { protocol, ip: ip.trim(), limit: PAGE, offset: page * PAGE } : { limit: 5 };
+    const alertParams: Record<string, string | number> = tab === 'alerts' ? { severity, rule, ip: ip.trim(), limit: PAGE, offset: page * PAGE } : { limit: 5 };
     Promise.all([get<Summary>('summary'), get<{database: string}>('health'),
       get<Capture[]>('captures', captureParams), get<Alert[]>('alerts', alertParams)])
       .then(([s, h, c, a]) => {
