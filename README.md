@@ -1,69 +1,93 @@
 # Cybersecurity Network Lab
 
-An isolated virtual network for security testing and the development of a custom network monitoring and detection platform.
+A local network security monitoring platform built around a two-VM VirtualBox lab. It combines packet analysis, rule-based intrusion detection, persistent event storage and a React dashboard.
 
-## Lab
+[![Tests](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/workflows/tests.yml)
 
-| System | Role | Interface | Lab address |
-|---|---|---|---|
-| Kali Linux | Test workstation | eth0 | 192.168.77.10/24 |
-| Ubuntu Server | Monitored host | enp0s3 | 192.168.77.20/24 |
+## Architecture
 
-The lab uses an isolated VirtualBox internal network. Testing is restricted to owned or explicitly authorized systems.
-
-## Roadmap
-
-- [x] Prepare Kali Linux and Ubuntu virtual machines.
-- [ ] Configure and verify network isolation.
-- [x] Capture and analyze baseline traffic (ARP, ICMP, TCP and HTTP).
-- [x] Implement the initial offline packet analyzer.
-- [x] Implement passive offline detection rules.
-- [x] Validate packet statistics against real lab captures.
-- [x] Verify IDS output on the normal baseline capture.
-- [x] Implement persistent capture/alert storage and REST API.
-- [x] Implement the local React security dashboard.
-- [ ] Verify the dashboard with real lab data.
-- [x] Implement a live monitoring sensor.
-- [ ] Verify live capture and dashboard updates in the lab.
-- [x] Implement deterministic offline rule evaluation and response guidance.
-- [ ] Verify practical mitigation and document actual results.
-
-## Packet analyzer
-
-Install the Python dependencies in a virtual environment (or use Kali's existing Scapy installation):
-
-```bash
-python -m pip install -r requirements.txt
-python -m monitor.analyzer /path/to/capture.pcapng
+```mermaid
+flowchart LR
+    K["Kali Linux<br/>192.168.77.10"] <-->|Internal network| U["Ubuntu Server<br/>192.168.77.20"]
+    K --> L["dumpcap / live sensor"]
+    P["PCAP / PCAPNG"] --> A["Scapy analyzer + IDS"]
+    L --> A
+    A --> D[("SQLite / PostgreSQL")]
+    D --> F["FastAPI"]
+    F --> R["React dashboard"]
 ```
 
-The analyzer reads local captures and reports protocol counts, IP addresses, TCP flags and ports. Passive detection rules flag potential scan, high-rate, ARP mapping and traffic-volume anomalies. The optional live sensor uses the same rules; no blocking is implemented.
+The live sensor monitors the lab interface without transmitting packets. The API serves the dashboard and stored reports on loopback. See [architecture](docs/architecture.md) for data flow and design decisions.
 
-## Backend
+## Features
+
+- Offline PCAP and PCAPNG analysis: ARP, ICMP, TCP, UDP, IP statistics and TCP flags.
+- Five passive detection heuristics for port diversity, ICMP and SYN rates, ARP changes and traffic volume.
+- Near-real-time monitoring in bounded 10-second capture windows.
+- Persistent capture summaries and alerts with SQLite or PostgreSQL.
+- SHA-256 deduplication for imported capture files.
+- React and TypeScript dashboard with filters, capture details and automatic refresh.
+- Local Swagger documentation and automated backend, database and frontend build checks.
+
+## Quick start
+
+Requirements: Python 3.10+ (CI uses 3.12), Node.js 22 with npm, and dumpcap for live monitoring. Install dependencies while internet access is available.
+
+```bash
+git clone https://github.com/Werzaide/Cybersecurity-Network-Lab.git
+cd Cybersecurity-Network-Lab
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+npm --prefix frontend install
+npm --prefix frontend run build
+```
+
+Disconnect the temporary NAT adapter before lab exercises.
+
+Import a completed local capture and start the application:
 
 ```bash
 python -m monitor.ingest /path/to/capture.pcapng
 python -m uvicorn monitor.api:app --host 127.0.0.1 --port 8000
 ```
 
-Build the dashboard with Node.js and npm:
+Open [the dashboard](http://127.0.0.1:8000/) or [Swagger](http://127.0.0.1:8000/docs). Both work offline after building. SQLite is the default; [PostgreSQL setup](docs/backend.md) is optional.
+
+To evaluate the IDS without transmitting any packets:
 
 ```bash
-npm --prefix frontend install
-npm --prefix frontend run build
+python -m monitor.evaluation
 ```
 
-Restart the server and open [the dashboard](http://127.0.0.1:8000/) or [API docs](http://127.0.0.1:8000/docs). Both work offline after building. SQLite is the default; PostgreSQL is optional. Only run the read-only, unauthenticated API on loopback.
+For live monitoring, follow the [sensor setup](docs/live.md). For a separate demonstration database, follow the [evaluation guide](docs/evaluation.md).
+
+## Validation
+
+| Evidence | Result |
+|---|---|
+| Two real Wireshark captures | 52 packets, 4,519 captured bytes |
+| SQLite API summary | 2 captures, 0 alerts |
+| Default-rule synthetic evaluation | 11 cases passed; 5 expected alerts |
+| CI | Frontend build, SQLite/PostgreSQL integration and Python tests passed |
+
+The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Live sensor operation, dashboard rendering on Kali, network isolation/persistence and the practical service-exposure exercise still require operator confirmation. See the [validation record](docs/validation.md).
 
 ## Documentation
 
-- [Lab setup](docs/lab-setup.md)
-- [Baseline traffic](docs/baseline-traffic.md)
-- [Packet analyzer](docs/analyzer.md)
-- [Detection rules](docs/detection.md)
-- [Backend and storage](docs/backend.md)
-- [Dashboard](docs/dashboard.md)
-- [Live sensor](docs/live.md)
-- [Detection evaluation and mitigation](docs/evaluation.md)
+| Guide | Purpose |
+|---|---|
+| [Lab setup](docs/lab-setup.md) | VirtualBox topology and network verification |
+| [Architecture](docs/architecture.md) | Components, data model and design decisions |
+| [Baseline traffic](docs/baseline-traffic.md) | Real capture observations |
+| [Packet analyzer](docs/analyzer.md) | Offline analysis |
+| [Detection rules](docs/detection.md) | Thresholds and known limitations |
+| [Backend](docs/backend.md) | Storage and REST endpoints |
+| [Dashboard](docs/dashboard.md) | Local frontend |
+| [Live sensor](docs/live.md) | Passive capture workflow |
+| [Evaluation and mitigation](docs/evaluation.md) | Synthetic tests and defensive response |
+| [Validation record](docs/validation.md) | Confirmed results and remaining checks |
 
-The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.
+## Scope and limitations
+
+Educational lab prototype, not a production IDS or SIEM. Use only owned or explicitly authorized systems and verify isolation before testing. Alerts are heuristic indicators, not proof of attacks. The API is read-only and unauthenticated; keep it on loopback. No automatic blocking, production-grade retention, or validated real-world detection accuracy. Raw captures, credentials and private databases are not published.
