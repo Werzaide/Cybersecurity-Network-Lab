@@ -4,10 +4,10 @@ An isolated virtual network for security testing and the development of a custom
 
 ## Lab
 
-| System | Role | Planned address |
-|---|---|---|
-| Kali Linux | Test workstation | 192.168.77.10/24 |
-| Ubuntu Server | Monitored host | 192.168.77.20/24 |
+| System | Role | Interface | Lab address |
+|---|---|---|---|
+| Kali Linux | Test workstation | eth0 | 192.168.77.10/24 |
+| Ubuntu Server | Monitored host | enp0s3 | 192.168.77.20/24 |
 
 The lab uses an isolated VirtualBox internal network. Testing is restricted to owned or explicitly authorized systems.
 
@@ -25,4 +25,4 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 
 - [Lab setup](docs/lab-setup.md)
 
-The monitoring platform is under development. Network addresses are planned, not verified.
+The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.
