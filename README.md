@@ -12,7 +12,7 @@ flowchart LR
     K --> L["dumpcap / live sensor"]
     P["PCAP / PCAPNG"] --> A["Scapy analyzer + IDS"]
     L --> A
-    K --> N["Snort 3"]
+    K --> N["dumpcap / Snort 3 batches"]
     N --> J["JSON bridge"]
     J --> D
     A --> D[("SQLite / PostgreSQL")]
@@ -25,7 +25,7 @@ The live sensor monitors the lab interface without transmitting packets. The API
 ## Features
 
 - Offline PCAP and PCAPNG analysis: ARP, ICMP, TCP, UDP, IP statistics and TCP flags.
-- Snort 3 JSON alert integration and five passive detection heuristics for port diversity, ICMP and SYN rates, ARP changes and traffic volume.
+- Snort 3 short-capture JSON alert integration and five passive detection heuristics for port diversity, ICMP and SYN rates, ARP changes and traffic volume.
 - Near-real-time monitoring in bounded 10-second capture windows, local desktop notifications and a live detection feed.
 - Persistent capture summaries and alerts with SQLite or PostgreSQL.
 - SHA-256 deduplication for imported capture files.

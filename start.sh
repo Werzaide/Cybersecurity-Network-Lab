@@ -19,7 +19,9 @@ if [[ ! -f "$config" ]]; then echo "Set SNORT_CONFIG to your installed Snort 3 L
 args=(-c "$config" -A alert_json --lua "alert_json = {file = false, fields = 'timestamp seconds pkt_num proto src_addr dst_addr rule msg priority action'}")
 if [[ -n "${SNORT_RULES:-}" ]]; then args+=(-R "$SNORT_RULES"); fi
 sudo -v
-sudo snort -T "${args[@]}"
+snort -T "${args[@]}"
+batch_args=(--config "$config")
+if [[ -n "${SNORT_RULES:-}" ]]; then batch_args+=(--rules "$SNORT_RULES"); fi
 export MONITOR_DESKTOP_NOTIFY="${MONITOR_DESKTOP_NOTIFY:-1}"
 # Job control gives each pipeline a separate group for cleanup.
 set -m
@@ -34,9 +36,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 .venv/bin/python -m uvicorn monitor.api:app --host 127.0.0.1 --port 8000 &
 pids+=("$(jobs -p %+)")
-sudo -n dumpcap -i eth0 -p -P -w - | .venv/bin/python -m monitor.live --stdin &
+sudo -n dumpcap -i eth0 -p -F pcap -w - | .venv/bin/python -m monitor.live --stdin &
 pids+=("$(jobs -p %+)")
-sudo -n snort -q -i eth0 "${args[@]}" | .venv/bin/python -m monitor.snort_bridge &
+sudo -n dumpcap -i eth0 -p -F pcap -s 65535 -w - | .venv/bin/python -m monitor.snort_batch "${batch_args[@]}" &
 pids+=("$(jobs -p %+)")
 echo "Dashboard: http://127.0.0.1:8000 — Ctrl+C stops the stack."
 # Exit if any component stops, rather than silently pretending to monitor.

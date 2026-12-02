@@ -17,14 +17,14 @@ flowchart TD
     A --> T["Detector / fixed time windows"]
     H --> S["Store"]
     T --> S
-    N["Snort 3"] --> J["JSON bridge"]
+    N["Snort 3 / five-second PCAP batches"] --> J["JSON bridge"]
     J --> S
     S --> DB[("SQLite or PostgreSQL")]
     DB --> API["Read-only FastAPI"]
     API --> UI["Vue dashboard"]
 ```
 
-Offline imports are deduplicated by capture content. Live reports use session/window identifiers instead. The synthetic evaluator writes only to an explicitly requested new SQLite demo database; it never sends packets. The Vue dashboard fetches stored summaries and recent detections roughly every three seconds. Snort alert-only records count as reports but add zero packets and bytes. Both live detection processes can issue throttled local desktop notifications. This is batch-oriented near-real-time monitoring, not per-packet streaming to the browser.
+Offline imports are deduplicated by capture content. Live reports use session/window identifiers instead. The synthetic evaluator writes only to an explicitly requested new SQLite demo database; it never sends packets. The Vue dashboard fetches stored summaries and recent detections roughly every three seconds. Snort alert-only records count as reports but add zero packets and bytes. Snort flow state is reset between batches; private temporary PCAP files are kept in RAM-backed storage during analysis. Both live detection processes can issue throttled local desktop notifications. This is batch-oriented near-real-time monitoring, not per-packet streaming to the browser.
 
 ## Data model
 

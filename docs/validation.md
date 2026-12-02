@@ -16,6 +16,10 @@
 
 The [verified evaluation workflow](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/runs/46874574641) tested commit `24b92e10cd819127f8f4888303d473e0e36fdadd`. A successful workflow does not establish real-world detection accuracy or live packet capture on the operator's VM.
 
+## Snort compatibility investigation
+
+The operator confirmed 14 test-rule matches on the saved baseline, JSON output during offline analysis, packet capture on eth0, and successful Snort alerts on a newly recorded short PCAP. Direct Snort live capture did not emit alerts; the local CLI also rejected the stdin PCAP filename. The replacement batch pipeline still requires local end-to-end validation.
+
 ## Remaining lab checks
 
 - [ ] Validate Snort 3 configuration, loaded detection rules, JSON bridge and desktop notification delivery on Kali.
