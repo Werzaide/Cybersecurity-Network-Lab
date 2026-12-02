@@ -8,8 +8,11 @@ from pathlib import Path
 from scapy.all import ARP, ICMP, IP, IPv6, TCP, UDP, PcapReader
 from scapy.error import Scapy_Exception
 
+from .detection import Detector
 
-def analyze_capture(path):
+
+def analyze_capture(path, rules=None):
+    detector = Detector(rules)
     protocols = Counter()
     sources = Counter()
     destinations = Counter()
@@ -22,6 +25,7 @@ def analyze_capture(path):
     # Stream packets instead of retaining the entire capture in memory.
     with PcapReader(str(path)) as reader:
         for packet in reader:
+            detector.observe(packet)
             packets += 1
             captured_bytes += len(packet)
             if ARP in packet:
@@ -51,7 +55,11 @@ def analyze_capture(path):
             else:
                 protocols["Other"] += 1
 
+    alerts = detector.finish()
     return {
+        "alert_count": len(alerts),
+        "alerts": alerts,
+        "detection_skipped_timestamps": detector.skipped_timestamps,
         "packets": packets,
         "captured_bytes": captured_bytes,
         "protocols": dict(protocols),

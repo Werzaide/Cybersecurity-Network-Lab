@@ -17,7 +17,8 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 - [ ] Configure and verify network isolation.
 - [x] Capture and analyze baseline traffic (ARP, ICMP, TCP and HTTP).
 - [x] Implement the initial offline packet analyzer.
-- [ ] Validate the analyzer against real lab captures and implement detection rules.
+- [x] Implement passive offline detection rules.
+- [ ] Validate the analyzer against real lab captures.
 - [ ] Store events and expose a REST API.
 - [ ] Build a security monitoring dashboard.
 - [ ] Validate detection rules and document mitigation results.
@@ -31,12 +32,13 @@ python -m pip install -r requirements.txt
 python -m monitor.analyzer /path/to/capture.pcapng
 ```
 
-The analyzer reads local captures and reports protocol counts, IP addresses, TCP flags and ports. No live capture or threat detection is implemented yet.
+The analyzer reads local captures and reports protocol counts, IP addresses, TCP flags and ports. Passive detection rules flag potential scan, high-rate, ARP mapping and traffic-volume anomalies. No live capture or blocking is implemented yet.
 
 ## Documentation
 
 - [Lab setup](docs/lab-setup.md)
 - [Baseline traffic](docs/baseline-traffic.md)
 - [Packet analyzer](docs/analyzer.md)
+- [Detection rules](docs/detection.md)
 
 The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.
