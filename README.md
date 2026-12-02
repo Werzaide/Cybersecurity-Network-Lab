@@ -24,5 +24,6 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 ## Documentation
 
 - [Lab setup](docs/lab-setup.md)
+- [Baseline traffic](docs/baseline-traffic.md)
 
 The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.
