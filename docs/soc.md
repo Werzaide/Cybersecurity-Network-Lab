@@ -8,4 +8,4 @@ Review states: new, investigating, resolved, false positive. Changing a state do
 
 The additive database schema is created automatically. Existing captures are retained. The API now accepts a local review mutation guarded by a custom header and origin check; it remains unauthenticated and must stay bound to loopback on a trusted machine. Do not expose it remotely.
 
-For broader signature coverage, install the official Snort 3 community rules from the trusted distribution or https://www.snort.org/downloads, review configuration and HOME_NET, and validate the rules using the installed Snort version before enabling them. No automatic download or ruleset change is made.
+For broader signature coverage, install the official Snort 3 community rules from the trusted distribution or https://www.snort.org/downloads, review configuration and HOME_NET, and validate the rules using the installed Snort version before enabling them. No automatic download is made. See [community rules and lab exercise](lab-exercise.md) for local installation and validation.

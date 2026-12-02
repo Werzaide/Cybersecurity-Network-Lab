@@ -20,7 +20,11 @@ The [verified evaluation workflow](https://github.com/Werzaide/Cybersecurity-Net
 
 The operator confirmed 14 test-rule matches on the saved baseline, JSON output during offline analysis, packet capture on eth0, and successful Snort alerts on a newly recorded short PCAP. Direct Snort live capture did not emit alerts; the local CLI also rejected the stdin PCAP filename. The operator subsequently reported that the replacement batch pipeline worked. Detailed notification and rule coverage evidence is still pending.
 
+The SOC workflow tests passed in [GitHub Actions](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/runs/46885137219).
+
 ## Remaining lab checks
+
+- [ ] Validate the local Snort 3 community ruleset and record the controlled reconnaissance exercise.
 
 - [ ] Verify SOC heartbeat display, recorded-window chart, review persistence and export on Kali.
 

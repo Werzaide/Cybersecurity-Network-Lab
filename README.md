@@ -91,6 +91,7 @@ The real-capture results are based on operator terminal/browser evidence. The sy
 | [Live sensor](docs/live.md) | Passive capture workflow |
 | [Snort and notifications](docs/snort.md) | Signature IDS, launcher and desktop alerts |
 | [Evaluation and mitigation](docs/evaluation.md) | Synthetic tests and defensive response |
+| [Community rules and lab exercise](docs/lab-exercise.md) | Ruleset validation and controlled reconnaissance |
 | [SOC workflow](docs/soc.md) | Heartbeats, traffic and incident review |
 | [Validation record](docs/validation.md) | Confirmed results and remaining checks |
 

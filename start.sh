@@ -16,6 +16,19 @@ command -v dumpcap >/dev/null
 command -v snort >/dev/null
 config="${SNORT_CONFIG:-/etc/snort/snort.lua}"
 if [[ ! -f "$config" ]]; then echo "Set SNORT_CONFIG to your installed Snort 3 Lua configuration."; exit 1; fi
+# Prefer the locally installed community rules; an explicit override is useful for tests.
+if [[ -z "${SNORT_RULES:-}" && -s data/snort/community.rules ]]; then
+  SNORT_RULES="$PWD/data/snort/community.rules"
+fi
+if [[ -n "${SNORT_RULES:-}" ]]; then
+  if [[ ! -r "$SNORT_RULES" || ! -s "$SNORT_RULES" ]]; then
+    echo "Snort rules file is missing, empty or unreadable: $SNORT_RULES" >&2
+    exit 1
+  fi
+  echo "Snort additional rules: $SNORT_RULES"
+else
+  echo "No additional Snort rules selected; coverage depends on the Lua configuration." >&2
+fi
 args=(-c "$config" -A alert_json --lua "alert_json = {file = false, fields = 'timestamp seconds pkt_num proto src_addr dst_addr rule msg priority action'}")
 if [[ -n "${SNORT_RULES:-}" ]]; then args+=(-R "$SNORT_RULES"); fi
 sudo -v

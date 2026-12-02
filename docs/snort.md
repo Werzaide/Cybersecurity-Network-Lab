@@ -9,7 +9,7 @@ snort -V
 dpkg -L snort snort-common | grep '/snort.lua$'
 ```
 
-Confirm Snort 3, not Snort 2. Use the actual installed Lua configuration via SNORT_CONFIG if it differs from /etc/snort/snort.lua. Review HOME_NET, enabled inspectors and installed rule sets before monitoring. Configure maintained Snort 3 rules from the official [Snort downloads](https://www.snort.org/downloads) or a trusted distribution package; no ruleset is downloaded automatically. The configuration must load a real detection ruleset for signature coverage. SNORT_RULES optionally supplies a compatible additional rule file; do not combine duplicate rule IDs. The included test.rules is solely a harmless notification test, not a threat ruleset.
+Confirm Snort 3, not Snort 2. Use the actual installed Lua configuration via SNORT_CONFIG if it differs from /etc/snort/snort.lua. Review HOME_NET, enabled inspectors and installed rule sets before monitoring. Configure maintained Snort 3 rules from the official [Snort downloads](https://www.snort.org/downloads) or a trusted distribution package; no ruleset is downloaded automatically. The configuration must load a real detection ruleset for signature coverage. The launcher selects data/snort/community.rules when installed; SNORT_RULES overrides this with a compatible additional rule file; do not combine duplicate rule IDs. The included test.rules is solely a harmless notification test, not a threat ruleset.
 
 Disconnect NAT and verify the lab topology and routes. Start the entire stack from the normal Kali desktop session:
 
@@ -36,3 +36,5 @@ The operator confirmed 14 test-rule matches on the original baseline and success
 The recent feed is limited to 100 records; bursts may be summarized or missed by the toast UI. This prototype does not guarantee delivery, detect every attack, block traffic, or monitor traffic not visible on eth0. The installed Snort version, active rule count, live bridge and desktop delivery must be validated on Kali; automated tests cover JSON ingestion, not the Snort binary.
 
 Reference: [Snort 3 alert logging](https://docs.snort.org/start/alert_logging).
+
+See [community rules and lab exercise](lab-exercise.md) for installation, validation and a controlled detection exercise.
