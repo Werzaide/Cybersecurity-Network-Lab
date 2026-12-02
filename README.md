@@ -18,7 +18,8 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 - [x] Capture and analyze baseline traffic (ARP, ICMP, TCP and HTTP).
 - [x] Implement the initial offline packet analyzer.
 - [x] Implement passive offline detection rules.
-- [ ] Validate the analyzer against real lab captures.
+- [x] Validate packet statistics against real lab captures.
+- [ ] Verify IDS alerts against the lab captures.
 - [ ] Store events and expose a REST API.
 - [ ] Build a security monitoring dashboard.
 - [ ] Validate detection rules and document mitigation results.
