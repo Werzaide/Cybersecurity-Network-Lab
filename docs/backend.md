@@ -36,7 +36,7 @@ Run the import and server commands above in that environment. DATABASE_URL selec
 | GET /api/captures/{id} | Full capture report |
 | GET /api/alerts | Alerts filtered by severity, rule, IP or capture_id |
 
-List endpoints accept limit (1–200) and offset. Protocol filters use exact report labels. Capture IP filters use the recorded IP-layer source/destination fields, not ARP sender fields. The API is read-only and has no authentication; bind only to loopback on a trusted machine. Do not expose it on a shared or public network. No live packet capture, remote upload or automatic blocking is included.
+List endpoints accept limit (1–200) and offset. Protocol filters use exact report labels. Capture IP filters use the recorded IP-layer source/destination fields, not ARP sender fields. The API is read-only and has no authentication; bind only to loopback on a trusted machine. Do not expose it on a shared or public network. A separate [live sensor](live.md) writes summaries to the same database. No remote upload or automatic blocking is included.
 
 ## Lab validation
 

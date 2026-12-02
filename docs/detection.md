@@ -25,4 +25,4 @@ JSON reports include alerts, alert_count and detection_skipped_timestamps. Keep 
 python -m pytest -q
 ```
 
-The current implementation is intended for small lab captures. A future live sensor will need bounded state, rate calibration, alert deduplication and persistent event storage.
+The current implementation is intended for small lab captures. The [live sensor](live.md) processes bounded windows with the same rules and persists alerts. Rate calibration and alert deduplication across windows remain future work.

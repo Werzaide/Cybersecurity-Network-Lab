@@ -43,6 +43,7 @@ function App() {
   const [ip, setIp] = useState('');
   const [page, setPage] = useState(0);
   const [revision, setRevision] = useState(0);
+  const [autoRefresh, setAutoRefresh] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<CaptureDetail | null>(null);
   const [detailError, setDetailError] = useState('');
@@ -75,6 +76,12 @@ function App() {
     return () => { active = false; };
   }, [selected, revision]);
 
+  useEffect(() => {
+    if (!autoRefresh || selected || loading) return;
+    const timer = window.setTimeout(() => setRevision(v => v + 1), 5000);
+    return () => window.clearTimeout(timer);
+  }, [autoRefresh, selected, loading, revision]);
+
   function navigate(next: typeof tab) {
     setTab(next); setPage(0); setIp(''); setProtocol(''); setSeverity(''); setRule(''); setSelected(null);
   }
@@ -84,22 +91,22 @@ function App() {
       <div className="nav-label">WORKSPACE</div>
       {(['overview', 'captures', 'alerts'] as const).map((item, i) =>
         <button key={item} className={'nav ' + (tab === item ? 'active' : '')} onClick={() => navigate(item)}><span aria-hidden="true">{['▦', '▤', '◇'][i]}</span>{item[0].toUpperCase() + item.slice(1)}</button>)}
-      <div className="aside-bottom"><div className="mode"><span className="dot"/> Offline analysis</div><small>Local reports · Read-only</small><a href="/docs">API documentation ↗</a></div>
+      <div className="aside-bottom"><div className="mode"><span className="dot"/> Local monitoring</div><small>Local reports · Read-only</small><a href="/docs">API documentation ↗</a></div>
     </aside>
     <main>
-      <header><div><div className="eyebrow">CYBERSECURITY NETWORK LAB</div><h1>{tab === 'overview' ? 'Network overview' : tab === 'captures' ? 'Capture history' : 'Security alerts'}</h1><p>Explore imported packet captures and detection results.</p></div>
-        <div className="header-actions"><span className="status"><span className={'dot ' + (error ? 'bad' : '')}/>{error ? 'API error' : health ? health : 'Connecting'}</span><button onClick={() => setRevision(v => v + 1)} disabled={loading}>↻ Refresh</button></div>
+      <header><div><div className="eyebrow">CYBERSECURITY NETWORK LAB</div><h1>{tab === 'overview' ? 'Network overview' : tab === 'captures' ? 'Capture history' : 'Security alerts'}</h1><p>Explore stored captures, live windows and detection results.</p></div>
+        <div className="header-actions"><span className="status"><span className={'dot ' + (error ? 'bad' : '')}/>{error ? 'API error' : health ? health : 'Connecting'}</span><label className="auto-refresh"><input type="checkbox" checked={autoRefresh} onChange={e => setAutoRefresh(e.target.checked)}/> Auto refresh</label><button onClick={() => setRevision(v => v + 1)} disabled={loading}>↻ Refresh</button></div>
       </header>
       {error && <div role="alert" className="error">{error}. Refresh to retry. Displayed data may be stale.</div>}
       {loading && <p role="status" className="loading">Loading reports…</p>}
-      {summary && <div className="metrics">{[['Imported captures', summary.captures], ['Packets analyzed', summary.packets], ['Captured bytes', summary.captured_bytes], ['Detection alerts', summary.alerts]].map(([label, count]) => <section key={label} className="metric"><small>{label}</small><strong>{number(Number(count))}</strong></section>)}</div>}
+      {summary && <div className="metrics">{[['Stored reports', summary.captures], ['Packets analyzed', summary.packets], ['Captured bytes', summary.captured_bytes], ['Detection alerts', summary.alerts]].map(([label, count]) => <section key={label} className="metric"><small>{label}</small><strong>{number(Number(count))}</strong></section>)}</div>}
       {tab === 'overview' && summary && <div className="columns">
-        <section className="panel"><div className="panel-heading"><h2>Protocol distribution</h2><small>All imported captures</small></div><Bars counts={summary.protocols}/></section>
-        <section className="panel"><div className="panel-heading"><h2>Alert severity</h2><small>Rule-based detections</small></div><Bars counts={summary.severities} empty="No alerts recorded in imported captures."/></section>
+        <section className="panel"><div className="panel-heading"><h2>Protocol distribution</h2><small>All stored reports</small></div><Bars counts={summary.protocols}/></section>
+        <section className="panel"><div className="panel-heading"><h2>Alert severity</h2><small>Rule-based detections</small></div><Bars counts={summary.severities} empty="No alerts recorded in stored reports."/></section>
       </div>}
-      {tab !== 'alerts' && <section className="panel"><div className="panel-heading"><h2>{tab === 'overview' ? 'Recent captures' : 'Imported captures'}</h2>{tab === 'overview' && <button className="link" onClick={() => navigate('captures')}>View all →</button>}</div>
+      {tab !== 'alerts' && <section className="panel"><div className="panel-heading"><h2>{tab === 'overview' ? 'Recent reports' : 'Stored reports'}</h2>{tab === 'overview' && <button className="link" onClick={() => navigate('captures')}>View all →</button>}</div>
         {tab === 'captures' && <div className="filters"><label>Protocol<select value={protocol} onChange={e => {setProtocol(e.target.value); setPage(0);}}><option value="">All protocols</option>{Object.keys(summary?.protocols || {}).sort().map(p => <option key={p}>{p}</option>)}</select></label><label>IP address<input value={ip} onChange={e => {setIp(e.target.value); setPage(0);}} placeholder="IPv4 or IPv6"/></label></div>}
-        {rows.length ? <div className="table-scroll"><table><thead><tr><th>Capture</th><th>Packets</th><th>Bytes</th><th>Alerts</th><th>Imported</th></tr></thead><tbody>{rows.map(c => <tr key={c.id}><td><button className="link filename" onClick={() => setSelected(c.id)}>{c.filename}</button><small className="block mono">{c.id.slice(0, 12)}</small></td><td>{number(c.packets)}</td><td>{number(c.captured_bytes)}</td><td>{number(c.alert_count)}</td><td>{date(c.imported_at)}</td></tr>)}</tbody></table></div> : <p className="empty">No captures match this view. Import a completed capture using the command-line ingester.</p>}
+        {rows.length ? <div className="table-scroll"><table><thead><tr><th>Capture</th><th>Packets</th><th>Bytes</th><th>Alerts</th><th>Imported</th></tr></thead><tbody>{rows.map(c => <tr key={c.id}><td><button className="link filename" onClick={() => setSelected(c.id)}>{c.filename}</button><small className="block mono">{c.id.slice(0, 12)}</small></td><td>{number(c.packets)}</td><td>{number(c.captured_bytes)}</td><td>{number(c.alert_count)}</td><td>{date(c.imported_at)}</td></tr>)}</tbody></table></div> : <p className="empty">No reports match this view. Import a capture or run the live sensor.</p>}
         {tab === 'captures' && <div className="pager"><button disabled={page === 0 || loading} onClick={() => setPage(p => p - 1)}>Previous</button><small>Page {page + 1}</small><button disabled={rows.length < PAGE || loading} onClick={() => setPage(p => p + 1)}>Next</button></div>}
       </section>}
       {tab !== 'captures' && <section className="panel"><div className="panel-heading"><h2>{tab === 'overview' ? 'Recent detections' : 'Detection history'}</h2>{tab === 'overview' && <button className="link" onClick={() => navigate('alerts')}>View all →</button>}</div>
@@ -107,10 +114,10 @@ function App() {
         <AlertTable alerts={alerts} onCapture={setSelected}/>
         {tab === 'alerts' && <div className="pager"><button disabled={page === 0 || loading} onClick={() => setPage(p => p - 1)}>Previous</button><small>Page {page + 1}</small><button disabled={alerts.length < PAGE || loading} onClick={() => setPage(p => p + 1)}>Next</button></div>}
       </section>}
-      <footer>Imported capture statistics · No live monitoring · {updated ? 'Last refreshed ' + updated : 'Not refreshed'}</footer>
+      <footer>Stored report statistics · Auto refresh does not indicate sensor status · {updated ? 'Last refreshed ' + updated : 'Not refreshed'}</footer>
     </main>
     {selected && <div className="overlay" onClick={() => setSelected(null)}><section role="dialog" aria-modal="true" aria-label="Capture detail" className="drawer" onClick={e => e.stopPropagation()}><div className="panel-heading"><h2>Capture detail</h2><button autoFocus onClick={() => setSelected(null)}>Close</button></div>
-      {detailError ? <p role="alert" className="error">{detailError}</p> : detail ? <><h3 className="filename">{detail.filename}</h3><p className="muted">{number(detail.packets)} packets · {number(detail.captured_bytes)} bytes · {detail.alert_count} alerts</p>
+      {detailError ? <p role="alert" className="error">{detailError}</p> : detail ? <><h3 className="filename">{detail.filename}</h3>{detail.report.source === "live" && <p className="muted">Live window · {date(detail.report.window_start!)} · {detail.report.sensor_dropped_packets ?? 0} cap drops · {detail.report.sensor_late_packets ?? 0} late/invalid</p>}<p className="muted">{number(detail.packets)} packets · {number(detail.captured_bytes)} bytes · {detail.alert_count} alerts</p>
         {([['Protocols',detail.report.protocols],['Source IPs',detail.report.source_ips],['Destination IPs',detail.report.destination_ips],['TCP flags',detail.report.tcp_flags],['TCP destination ports',detail.report.tcp_destination_ports],['ARP operations',detail.report.arp_operations],['ICMP types',detail.report.icmp_types]] as [string,Counts][]).map(([label,counts]) => <section className="detail-section" key={label}><h3>{label}</h3><Bars counts={counts}/></section>)}
         <h3>Detections</h3><AlertTable alerts={detail.report.alerts}/><p className="muted">Skipped detection timestamps: {detail.report.detection_skipped_timestamps}</p></> : <p>Loading capture…</p>}
     </section></div>}

@@ -13,6 +13,7 @@ export interface Alert {
   observed: string | number; threshold: number | null; window_seconds: number | null;
 }
 export interface Report {
+  source?: 'live'; window_start?: string; sensor_dropped_packets?: number; sensor_late_packets?: number;
   packets: number; captured_bytes: number; alert_count: number; alerts: Alert[];
   detection_skipped_timestamps: number; protocols: Counts; source_ips: Counts;
   destination_ips: Counts; tcp_flags: Counts; tcp_destination_ports: Counts;
