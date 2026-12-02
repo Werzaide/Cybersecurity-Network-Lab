@@ -36,7 +36,7 @@ trap 'exit 143' TERM
 pids+=("$(jobs -p %+)")
 sudo -n dumpcap -i eth0 -p -P -w - | .venv/bin/python -m monitor.live --stdin &
 pids+=("$(jobs -p %+)")
-sudo -n snort -q -i eth0 --daq-mode passive "${args[@]}" | .venv/bin/python -m monitor.snort_bridge &
+sudo -n snort -q -i eth0 "${args[@]}" | .venv/bin/python -m monitor.snort_bridge &
 pids+=("$(jobs -p %+)")
 echo "Dashboard: http://127.0.0.1:8000 — Ctrl+C stops the stack."
 # Exit if any component stops, rather than silently pretending to monitor.
