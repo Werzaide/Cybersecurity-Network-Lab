@@ -10,21 +10,21 @@ Screenshots from the running AEGIS v1.0 lab on 2 December 2026.
 
 ### Network overview
 
-![AEGIS dashboard with both sensors active, live traffic and protocol distribution](docs/screenshots/01-overview.webp)
+![AEGIS dashboard with both sensors active, live traffic and protocol distribution](docs/screenshots/01-overview.png)
 
 ### Detection center
 
-![Two Scapy reconnaissance detections and four Snort ICMP test alerts](docs/screenshots/02-alerts.webp)
+![Two Scapy reconnaissance detections and four Snort ICMP test alerts](docs/screenshots/02-alerts.png)
 
 ### Capture history
 
-![Live capture windows and Snort alert-only records](docs/screenshots/03-capture-history.webp)
+![Live capture windows and Snort alert-only records](docs/screenshots/03-capture-history.png)
 
 ### Record details and notification
 
 <p align="center">
-  <img src="docs/screenshots/04-capture-details.webp" alt="Record details showing ICMP and ARP packet statistics" width="340">
-  <img src="docs/screenshots/05-notification.webp" alt="Browser toast for a new Scapy port scan detection" width="286">
+  <img src="docs/screenshots/04-capture-details.png" alt="Record details showing ICMP and ARP packet statistics" width="340">
+  <img src="docs/screenshots/05-notification.png" alt="Browser toast for a new Scapy port scan detection" width="286">
 </p>
 
 The detections shown are from authorized lab exercises, not real compromises.
