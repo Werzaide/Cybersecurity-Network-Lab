@@ -73,9 +73,12 @@ For combined monitoring, install Snort 3 and follow the [Snort and notifications
 | Two real Wireshark captures | 52 packets, 4,519 captured bytes |
 | SQLite API summary | 2 captures, 0 alerts |
 | Default-rule synthetic evaluation | 11 cases passed; 5 expected alerts |
+| Live dashboard snapshot | 36 reports, 352 packets, 27,796 bytes, 6 detections |
+| Controlled reconnaissance | 2 medium Scapy matches, 24 distinct ports each |
+| Snort ICMP test | 4 low-severity matches in dashboard |
 | CI | Frontend build, SQLite/PostgreSQL integration and Python tests passed |
 
-The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Live sensor operation, dashboard rendering on Kali, network isolation/persistence and the practical service-exposure exercise still require operator confirmation. The operator reported the Snort batch integration working; maintained rule coverage and notification delivery evidence still need documentation. See the [validation record](docs/validation.md).
+The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Operator screenshots confirm live reports, dashboard rendering, both sensor heartbeats, Scapy reconnaissance detections, Snort test-rule ingestion and a browser toast. Network isolation/persistence, practical service-exposure checks, native notification delivery evidence and maintained-rule coverage remain to be documented. See the [validation record](docs/validation.md).
 
 ## Documentation
 

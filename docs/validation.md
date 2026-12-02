@@ -22,18 +22,39 @@ The operator confirmed 14 test-rule matches on the saved baseline, JSON output d
 
 The SOC workflow tests passed in [GitHub Actions](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/runs/46885137219).
 
+## AEGIS v1.0 dashboard evidence — 2026-12-02
+
+Operator-provided screenshots show the running Vue dashboard with both Scapy and Snort heartbeats active, SQLite connected, and the following cumulative totals:
+
+| Metric | Observed |
+|---|---:|
+| Stored reports | 36 |
+| Analyzed packets | 352 |
+| Captured bytes | 27,796 |
+| Detections | 6 |
+| ICMP / TCP / ARP / UDP packets | 152 / 120 / 76 / 4 |
+| Recorded live windows | 30 |
+| Maximum recorded average rate | 5.0 packets/s |
+
+The alert history shows two medium-severity Scapy `possible_port_scan` matches, each observing 24 distinct destination ports from 192.168.77.10 to 192.168.77.20. Four low-severity Snort alerts match the explicitly labelled ICMP test rule (1:1000001:1). A separate screenshot shows the dashboard's new-detection toast for a Scapy port scan. A capture detail shows 10 packets: 8 ICMP and 2 ARP, with no alerts.
+
+These were controlled lab exercises, not evidence of an actual compromise. The screenshots verify the browser notification, not native desktop notification delivery or review-state persistence. They do not independently establish the number of loaded community signatures.
+
 ## Remaining lab checks
 
-- [ ] Validate the local Snort 3 community ruleset and record the controlled reconnaissance exercise.
+- [x] Record controlled reconnaissance exercise: two observed 24-port matches.
+- [ ] Record local Snort 3 community ruleset version and loaded-rule count.
 
-- [ ] Verify SOC heartbeat display, recorded-window chart, review persistence and export on Kali.
+- [x] Verify SOC heartbeat display and recorded-window chart on Kali.
+- [ ] Verify review persistence and JSON export on Kali.
 
 - [ ] Validate Snort 3 configuration, loaded detection rules, JSON bridge and desktop notification delivery on Kali.
 
 - [ ] Verify VirtualBox adapter isolation and absence of external default routes on both VMs.
 - [ ] Confirm intended addresses persist after reboot.
-- [ ] Open the built dashboard and verify the actual capture list and totals.
-- [ ] Start the live sensor with NAT disconnected, generate normal ping traffic and observe new live reports.
+- [x] Open the built dashboard and verify the actual capture list and totals.
+- [x] Observe new live reports and normal ping traffic in the dashboard.
+- [ ] Independently document NAT isolation during live monitoring.
 - [ ] View synthetic alerts using the separate evaluation database.
 - [ ] Verify the HTTP service before and after stopping it, and confirm ping remains functional.
 
