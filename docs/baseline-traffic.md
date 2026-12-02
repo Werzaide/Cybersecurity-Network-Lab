@@ -21,6 +21,6 @@ ping -c 4 192.168.77.20
 
 Save the capture locally as `baseline-traffic.pcapng`. Raw captures and MAC addresses are not published.
 
-## Next baseline: TCP
+## TCP and HTTP baseline
 
-On Ubuntu, serve a harmless local test page on TCP port 8080 using Python's HTTP server bound to the lab address. From Kali, request the page with curl while capturing on eth0. Inspect the TCP handshake and HTTP exchange. Stop the test server after capture. TCP results have not yet been collected.
+On Ubuntu, serve a harmless local test page on TCP port 8080 using Python's HTTP server bound to the lab address. From Kali, request the page with curl while capturing on eth0. Inspect the TCP handshake and HTTP exchange. Stop the test server after capture. The operator's Wireshark screenshot shows SYN, SYN-ACK and ACK in frames 1–3, followed by HTTP GET / (HTTP/1.1) in frame 4 and HTTP/1.0 200 OK in frame 8. The client uses ephemeral port 52850 and the server listens on 8080. A FIN-ACK and its acknowledgment appear at the end of the displayed capture. These are observations from the screenshot, not a reconstruction from the raw PCAPNG file. Save the original capture locally as tcp-baseline.pcapng.
