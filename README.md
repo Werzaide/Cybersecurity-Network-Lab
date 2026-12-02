@@ -21,7 +21,9 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 - [x] Validate packet statistics against real lab captures.
 - [x] Verify IDS output on the normal baseline capture.
 - [x] Implement persistent capture/alert storage and REST API.
-- [ ] Build a security monitoring dashboard.
+- [x] Implement the local React security dashboard.
+- [ ] Verify the dashboard with real lab data.
+- [ ] Implement a live monitoring sensor.
 - [ ] Validate detection rules and document mitigation results.
 
 ## Packet analyzer
@@ -42,7 +44,14 @@ python -m monitor.ingest /path/to/capture.pcapng
 python -m uvicorn monitor.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open [API docs](http://127.0.0.1:8000/docs). SQLite is the default; PostgreSQL is optional. Only run the read-only, unauthenticated API on loopback.
+Build the dashboard with Node.js and npm:
+
+```bash
+npm --prefix frontend install
+npm --prefix frontend run build
+```
+
+Restart the server and open [the dashboard](http://127.0.0.1:8000/) or [API docs](http://127.0.0.1:8000/docs). Both work offline after building. SQLite is the default; PostgreSQL is optional. Only run the read-only, unauthenticated API on loopback.
 
 ## Documentation
 
@@ -51,5 +60,6 @@ Open [API docs](http://127.0.0.1:8000/docs). SQLite is the default; PostgreSQL i
 - [Packet analyzer](docs/analyzer.md)
 - [Detection rules](docs/detection.md)
 - [Backend and storage](docs/backend.md)
+- [Dashboard](docs/dashboard.md)
 
 The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.

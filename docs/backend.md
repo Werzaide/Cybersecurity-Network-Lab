@@ -11,7 +11,7 @@ python -m monitor.ingest ~/tcp-baseline.pcapng
 python -m uvicorn monitor.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000/docs. Data lives in the ignored data/monitor.db file; DATABASE_PATH overrides it. Use the same environment for import and API.
+Open http://127.0.0.1:8000/api/summary. Build the [dashboard](dashboard.md) to enable the offline Swagger interface at /docs. Data lives in the ignored data/monitor.db file; DATABASE_PATH overrides it. Use the same environment for import and API.
 
 ## PostgreSQL (optional)
 
@@ -37,3 +37,7 @@ Run the import and server commands above in that environment. DATABASE_URL selec
 | GET /api/alerts | Alerts filtered by severity, rule, IP or capture_id |
 
 List endpoints accept limit (1–200) and offset. Protocol filters use exact report labels. Capture IP filters use the recorded IP-layer source/destination fields, not ARP sender fields. The API is read-only and has no authentication; bind only to loopback on a trusted machine. Do not expose it on a shared or public network. No live packet capture, remote upload or automatic blocking is included.
+
+## Lab validation
+
+The operator confirmed the SQLite API summary after importing both real baseline captures: 2 captures, 52 packets, 4519 captured bytes, and 0 alerts. Protocol totals: ARP 12, ICMP 28, TCP 10, UDP 2. This confirms import and summary behavior for the normal baseline, not threat-detection accuracy.
