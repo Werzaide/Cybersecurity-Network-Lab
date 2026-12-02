@@ -19,8 +19,8 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 - [x] Implement the initial offline packet analyzer.
 - [x] Implement passive offline detection rules.
 - [x] Validate packet statistics against real lab captures.
-- [ ] Verify IDS alerts against the lab captures.
-- [ ] Store events and expose a REST API.
+- [x] Verify IDS output on the normal baseline capture.
+- [x] Implement persistent capture/alert storage and REST API.
 - [ ] Build a security monitoring dashboard.
 - [ ] Validate detection rules and document mitigation results.
 
@@ -35,11 +35,21 @@ python -m monitor.analyzer /path/to/capture.pcapng
 
 The analyzer reads local captures and reports protocol counts, IP addresses, TCP flags and ports. Passive detection rules flag potential scan, high-rate, ARP mapping and traffic-volume anomalies. No live capture or blocking is implemented yet.
 
+## Backend
+
+```bash
+python -m monitor.ingest /path/to/capture.pcapng
+python -m uvicorn monitor.api:app --host 127.0.0.1 --port 8000
+```
+
+Open [API docs](http://127.0.0.1:8000/docs). SQLite is the default; PostgreSQL is optional. Only run the read-only, unauthenticated API on loopback.
+
 ## Documentation
 
 - [Lab setup](docs/lab-setup.md)
 - [Baseline traffic](docs/baseline-traffic.md)
 - [Packet analyzer](docs/analyzer.md)
 - [Detection rules](docs/detection.md)
+- [Backend and storage](docs/backend.md)
 
 The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.

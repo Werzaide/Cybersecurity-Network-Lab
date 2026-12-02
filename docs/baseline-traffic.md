@@ -38,4 +38,4 @@ The operator ran the original Python analyzer against both saved captures. Termi
 | UDP | 2 | 0 |
 | TCP | 0 | 10 |
 
-The first report contains 14 ICMP echo requests and 14 replies, and four ARP requests and four replies. The TCP report contains five TCP packets destined for port 8080 and five for the client port 52850. These counts agree with the visible Wireshark evidence. The screenshots do not include IDS output, so live-capture alert validation remains pending. Private addresses beyond the lab IPv4 plan, raw captures and MAC addresses are omitted.
+The first report contains 14 ICMP echo requests and 14 replies, and four ARP requests and four replies. The TCP report contains five TCP packets destined for port 8080 and five for the client port 52850. These counts agree with the visible Wireshark evidence. The initial screenshots did not include IDS output. After updating the repository, the operator confirmed the expected zero-alert output for the normal baseline capture. This does not establish detection accuracy for abnormal traffic. Private addresses beyond the lab IPv4 plan, raw captures and MAC addresses are omitted.
