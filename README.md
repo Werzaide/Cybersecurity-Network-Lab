@@ -25,7 +25,8 @@ The lab uses an isolated VirtualBox internal network. Testing is restricted to o
 - [ ] Verify the dashboard with real lab data.
 - [x] Implement a live monitoring sensor.
 - [ ] Verify live capture and dashboard updates in the lab.
-- [ ] Validate detection rules and document mitigation results.
+- [x] Implement deterministic offline rule evaluation and response guidance.
+- [ ] Verify practical mitigation and document actual results.
 
 ## Packet analyzer
 
@@ -63,5 +64,6 @@ Restart the server and open [the dashboard](http://127.0.0.1:8000/) or [API docs
 - [Backend and storage](docs/backend.md)
 - [Dashboard](docs/dashboard.md)
 - [Live sensor](docs/live.md)
+- [Detection evaluation and mitigation](docs/evaluation.md)
 
 The monitoring platform is under development. Initial ICMP connectivity test reported 0% packet loss. Persistent configuration and network isolation checks are pending.
