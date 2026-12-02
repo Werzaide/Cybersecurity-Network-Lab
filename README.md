@@ -1,6 +1,6 @@
 # Cybersecurity Network Lab
 
-A local network security monitoring platform built around a two-VM VirtualBox lab. It combines packet analysis, rule-based intrusion detection, persistent event storage and a React dashboard.
+A local network security monitoring platform built around a two-VM VirtualBox lab. It combines packet analysis, rule-based intrusion detection, persistent event storage and a Vue dashboard.
 
 [![Tests](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Werzaide/Cybersecurity-Network-Lab/actions/workflows/tests.yml)
 
@@ -12,9 +12,12 @@ flowchart LR
     K --> L["dumpcap / live sensor"]
     P["PCAP / PCAPNG"] --> A["Scapy analyzer + IDS"]
     L --> A
+    K --> N["Snort 3"]
+    N --> J["JSON bridge"]
+    J --> D
     A --> D[("SQLite / PostgreSQL")]
     D --> F["FastAPI"]
-    F --> R["React dashboard"]
+    F --> R["Vue dashboard"]
 ```
 
 The live sensor monitors the lab interface without transmitting packets. The API serves the dashboard and stored reports on loopback. See [architecture](docs/architecture.md) for data flow and design decisions.
@@ -22,11 +25,11 @@ The live sensor monitors the lab interface without transmitting packets. The API
 ## Features
 
 - Offline PCAP and PCAPNG analysis: ARP, ICMP, TCP, UDP, IP statistics and TCP flags.
-- Five passive detection heuristics for port diversity, ICMP and SYN rates, ARP changes and traffic volume.
-- Near-real-time monitoring in bounded 10-second capture windows.
+- Snort 3 JSON alert integration and five passive detection heuristics for port diversity, ICMP and SYN rates, ARP changes and traffic volume.
+- Near-real-time monitoring in bounded 10-second capture windows, local desktop notifications and a live detection feed.
 - Persistent capture summaries and alerts with SQLite or PostgreSQL.
 - SHA-256 deduplication for imported capture files.
-- React and TypeScript dashboard with filters, capture details and automatic refresh.
+- Vue and TypeScript dashboard with filters, capture details and automatic refresh.
 - Local Swagger documentation and automated backend, database and frontend build checks.
 
 ## Quick start
@@ -60,7 +63,7 @@ To evaluate the IDS without transmitting any packets:
 python -m monitor.evaluation
 ```
 
-For live monitoring, follow the [sensor setup](docs/live.md). For a separate demonstration database, follow the [evaluation guide](docs/evaluation.md).
+For combined monitoring, install Snort 3 and follow the [Snort and notifications guide](docs/snort.md); start the stack with `bash start.sh`. For standalone Scapy monitoring, follow the [sensor setup](docs/live.md). For a separate demonstration database, follow the [evaluation guide](docs/evaluation.md).
 
 ## Validation
 
@@ -71,7 +74,7 @@ For live monitoring, follow the [sensor setup](docs/live.md). For a separate dem
 | Default-rule synthetic evaluation | 11 cases passed; 5 expected alerts |
 | CI | Frontend build, SQLite/PostgreSQL integration and Python tests passed |
 
-The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Live sensor operation, dashboard rendering on Kali, network isolation/persistence and the practical service-exposure exercise still require operator confirmation. See the [validation record](docs/validation.md).
+The real-capture results are based on operator terminal/browser evidence. The synthetic evaluation was verified by CI. Live sensor operation, dashboard rendering on Kali, network isolation/persistence and the practical service-exposure exercise still require operator confirmation. Snort integration and desktop notification delivery also require local validation. See the [validation record](docs/validation.md).
 
 ## Documentation
 
@@ -85,6 +88,7 @@ The real-capture results are based on operator terminal/browser evidence. The sy
 | [Backend](docs/backend.md) | Storage and REST endpoints |
 | [Dashboard](docs/dashboard.md) | Local frontend |
 | [Live sensor](docs/live.md) | Passive capture workflow |
+| [Snort and notifications](docs/snort.md) | Signature IDS, launcher and desktop alerts |
 | [Evaluation and mitigation](docs/evaluation.md) | Synthetic tests and defensive response |
 | [Validation record](docs/validation.md) | Confirmed results and remaining checks |
 

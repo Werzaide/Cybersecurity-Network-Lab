@@ -133,6 +133,20 @@ class Store:
             return [dict(json.loads(row["detail"]), capture_id=row["capture_id"], ordinal=row["ordinal"])
                     for row in rows]
 
+    def recent_detections(self, limit=100):
+        """Only live and Snort events, ordered by database receipt time."""
+        with self.connect() as db:
+            rows = self.execute(db, """
+                SELECT a.capture_id,a.ordinal,a.detail,c.imported_at,c.filename
+                FROM alerts a JOIN captures c ON a.capture_id=c.id
+                WHERE c.filename LIKE 'live-%' OR c.filename LIKE 'snort-%'
+                ORDER BY c.imported_at DESC,a.capture_id,a.ordinal DESC LIMIT ?
+            """, (limit,))
+            return [dict(json.loads(row["detail"]), capture_id=row["capture_id"],
+                         ordinal=row["ordinal"], received_at=row["imported_at"],
+                         engine="snort" if row["filename"].startswith("snort-") else "scapy")
+                    for row in rows]
+
     def summary(self):
         with self.connect() as db:
             totals = dict(self.execute(db, """

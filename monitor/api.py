@@ -31,7 +31,7 @@ def create_app(store=None):
         store.initialize()
         yield
 
-    app = FastAPI(title="Cybersecurity Network Lab", version="0.2.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="Cybersecurity Network Lab", version="0.3.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
 
     @app.middleware("http")
@@ -71,6 +71,10 @@ def create_app(store=None):
                capture_id: str | None = Query(None, max_length=64),
                limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)):
         return store.alerts(severity, rule, normalized_ip(ip), capture_id, limit, offset)
+
+    @app.get("/api/detections/recent")
+    def recent_detections():
+        return store.recent_detections()
 
     dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
     if (dist / "assets").is_dir():

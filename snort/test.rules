@@ -1,0 +1,2 @@
+# Optional harmless notification check. Not an intrusion signature.
+alert icmp 192.168.77.10 any -> 192.168.77.20 any (msg:"LAB TEST - ICMP echo request"; itype:8; priority:3; sid:1000001; rev:1;)

@@ -8,12 +8,12 @@ export interface Capture {
   captured_bytes: number; alert_count: number;
 }
 export interface Alert {
-  capture_id?: string; ordinal?: number; rule: string; severity: string;
+  engine?: string; test?: boolean; received_at?: string; capture_id?: string; ordinal?: number; rule: string; severity: string;
   timestamp: string; source: string | null; destination: string | null;
   observed: string | number; threshold: number | null; window_seconds: number | null;
 }
 export interface Report {
-  source?: 'live'; window_start?: string; sensor_dropped_packets?: number; sensor_late_packets?: number;
+  source?: 'live' | 'snort' | 'synthetic'; window_start?: string; sensor_dropped_packets?: number; sensor_late_packets?: number;
   packets: number; captured_bytes: number; alert_count: number; alerts: Alert[];
   detection_skipped_timestamps: number; protocols: Counts; source_ips: Counts;
   destination_ips: Counts; tcp_flags: Counts; tcp_destination_ports: Counts;

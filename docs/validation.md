@@ -18,6 +18,8 @@ The [verified evaluation workflow](https://github.com/Werzaide/Cybersecurity-Net
 
 ## Remaining lab checks
 
+- [ ] Validate Snort 3 configuration, loaded detection rules, JSON bridge and desktop notification delivery on Kali.
+
 - [ ] Verify VirtualBox adapter isolation and absence of external default routes on both VMs.
 - [ ] Confirm intended addresses persist after reboot.
 - [ ] Open the built dashboard and verify the actual capture list and totals.

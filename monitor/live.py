@@ -17,6 +17,7 @@ from scapy.error import Scapy_Exception
 from .analyzer import PacketAnalyzer
 from .detection import Rules
 from .store import Store
+from .notify import desktop_alert
 
 WINDOW = 10
 MAX_PACKETS = 20_000
@@ -79,6 +80,8 @@ class LiveMonitor:
         key = hashlib.sha256(f"{self.session}:{self.bucket}".encode()).hexdigest()
         filename = "live-" + start.strftime("%Y%m%dT%H%M%SZ") + "-" + self.session[:8]
         self.store.add_capture(key, filename, report)
+        if report['alerts']:
+            desktop_alert(report['alert_count'], 'Scapy IDS', report['alerts'][0]['rule'].replace('_', ' '))
         self.publish({"window_start": report["window_start"], "packets": report["packets"],
                       "alerts": report["alert_count"], "dropped": self.dropped, "late": self.late})
         self.closed = self.bucket
