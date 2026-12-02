@@ -16,7 +16,7 @@ command -v dumpcap >/dev/null
 command -v snort >/dev/null
 config="${SNORT_CONFIG:-/etc/snort/snort.lua}"
 if [[ ! -f "$config" ]]; then echo "Set SNORT_CONFIG to your installed Snort 3 Lua configuration."; exit 1; fi
-args=(-c "$config" -A alert_json --lua "alert_json = {fields = 'timestamp seconds pkt_num proto src_addr dst_addr rule msg priority action'}")
+args=(-c "$config" -A alert_json --lua "alert_json = {file = false, fields = 'timestamp seconds pkt_num proto src_addr dst_addr rule msg priority action'}")
 if [[ -n "${SNORT_RULES:-}" ]]; then args+=(-R "$SNORT_RULES"); fi
 sudo -v
 sudo snort -T "${args[@]}"
@@ -33,11 +33,11 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 .venv/bin/python -m uvicorn monitor.api:app --host 127.0.0.1 --port 8000 &
-pids+=("$!")
+pids+=("$(jobs -p %+)")
 sudo -n dumpcap -i eth0 -p -P -w - | .venv/bin/python -m monitor.live --stdin &
-pids+=("$!")
+pids+=("$(jobs -p %+)")
 sudo -n snort -q -i eth0 --daq-mode passive "${args[@]}" | .venv/bin/python -m monitor.snort_bridge &
-pids+=("$!")
+pids+=("$(jobs -p %+)")
 echo "Dashboard: http://127.0.0.1:8000 — Ctrl+C stops the stack."
 # Exit if any component stops, rather than silently pretending to monitor.
 wait -n
