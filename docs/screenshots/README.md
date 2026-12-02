@@ -8,4 +8,4 @@ Original operator-provided evidence belongs in this folder with the following na
 - `04-capture-details.png` — ICMP and ARP record details
 - `05-notification.png` — browser detection toast
 
-The main README references these exact paths. Binary upload of the five originals is pending.
+The main README references these exact paths. The five PNG files are present in the repository.

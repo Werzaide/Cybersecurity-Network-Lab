@@ -29,6 +29,10 @@ Screenshots from the running AEGIS v1.0 lab on 2 December 2026.
 
 The detections shown are from authorized lab exercises, not real compromises.
 
+## Intelligence development (v2.0)
+
+Experimental branch: versioned feature engineering and local labelled data export. See [data collection guide](docs/intelligence.md). No trained ML model is active yet.
+
 ## Architecture
 
 ```mermaid
